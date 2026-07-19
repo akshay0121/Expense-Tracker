@@ -202,19 +202,30 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final amount = double.tryParse(_amountController.text) ?? 0.0;
+    
+    // Combine selected date with current time so newly added expenses appear at the top of the day
+    final now = DateTime.now();
+    final finalDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _existingExpense?.date.hour ?? now.hour,
+      _existingExpense?.date.minute ?? now.minute,
+      _existingExpense?.date.second ?? now.second,
+    );
 
     final expense =
         _existingExpense?.copyWith(
           merchantName: _merchantController.text,
           amount: amount,
-          date: _selectedDate,
+          date: finalDate,
           category: _selectedCategory,
           note: _noteController.text,
         ) ??
         Expense(
           merchantName: _merchantController.text,
           amount: amount,
-          date: _selectedDate,
+          date: finalDate,
           category: _selectedCategory,
           note: _noteController.text,
         );
@@ -265,7 +276,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, context.bottomNavPadding()),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, context.bottomNavPadding() + 120),
         child: Form(
           key: _formKey,
           child: Column(

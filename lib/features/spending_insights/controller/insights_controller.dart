@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/insights_repository.dart';
 import '../../../data/repositories/expense_repository_impl.dart';
 import '../../../domain/models/expense.dart';
+import '../../expense_list/controller/expense_list_controller.dart';
 
 final insightsFilterProvider = StateProvider<String>((ref) => 'This Month');
 
 final insightsControllerProvider = FutureProvider((ref) async {
   final filter = ref.watch(insightsFilterProvider);
-  final expenseRepo = ref.read(expenseRepositoryProvider);
-  final allExpenses = await expenseRepo.getAllExpenses();
+  final expensesAsync = ref.watch(expenseListProvider);
+  final allExpenses = expensesAsync.value ?? [];
   
   List<Expense> filteredExpenses = allExpenses;
   final now = DateTime.now();

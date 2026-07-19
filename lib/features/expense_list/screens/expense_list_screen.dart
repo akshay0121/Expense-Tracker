@@ -34,9 +34,61 @@ class _ExpenseListScreenState extends ConsumerState<ExpenseListScreen> with Sing
     super.dispose();
   }
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) {
+      return 'Good Morning,';
+    } else if (hour < 17) {
+      return 'Good Afternoon,';
+    } else {
+      return 'Good Evening,';
+    }
+  }
+
+  void _showEditLimitDialog(BuildContext context, double currentLimit) {
+    final controller = TextEditingController(text: currentLimit.toStringAsFixed(0));
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: AppTheme.cardColor,
+          title: Text('Edit Monthly Limit', style: TextStyle(color: AppTheme.textPrimary)),
+          content: TextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            style: TextStyle(color: AppTheme.textPrimary),
+            decoration: InputDecoration(
+              prefixText: '₹ ',
+              prefixStyle: TextStyle(color: AppTheme.textPrimary),
+              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
+              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            ),
+            TextButton(
+              onPressed: () {
+                final newLimit = double.tryParse(controller.text);
+                if (newLimit != null && newLimit > 0) {
+                  ref.read(monthlyLimitProvider.notifier).updateLimit(newLimit);
+                }
+                Navigator.pop(context);
+              },
+              child: Text('Save', style: TextStyle(color: AppTheme.primaryNeon)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(expenseListProvider);
+    final monthlyLimit = ref.watch(monthlyLimitProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.darkBackground,
@@ -53,7 +105,7 @@ class _ExpenseListScreenState extends ConsumerState<ExpenseListScreen> with Sing
               slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.only(left: 24.w, right: 24.w, top: 24.h, bottom: 24.h),
+                  padding: EdgeInsets.only(left: 24.w, right: 24.w, top: 40.h, bottom: 24.h),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -62,7 +114,7 @@ class _ExpenseListScreenState extends ConsumerState<ExpenseListScreen> with Sing
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Good Morning,',
+                            _getGreeting(),
                             style: TextStyle(
                               fontSize: 13.sp,
                               color: AppTheme.textSecondary,
@@ -217,28 +269,40 @@ class _ExpenseListScreenState extends ConsumerState<ExpenseListScreen> with Sing
                                     ),
                                   ],
                                 ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      'Monthly Limit',
-                                      style: TextStyle(
-                                        color: Colors.black54,
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      _showEditLimitDialog(context, monthlyLimit);
+                                    },
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Monthly Limit',
+                                              style: TextStyle(
+                                                color: Colors.black54,
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            SizedBox(width: 4.w),
+                                            Icon(LucideIcons.pencil, size: 10.sp, color: Colors.black54),
+                                          ],
+                                        ),
+                                        SizedBox(height: 4.h),
+                                        Text(
+                                          CurrencyFormatter.format(monthlyLimit),
+                                          style: TextStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.sp,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      '₹15,000.00',
-                                      style: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16.sp,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
                               ],
                             ),
                           ],

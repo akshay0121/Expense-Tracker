@@ -4,6 +4,7 @@ import '../../domain/models/expense_category.dart';
 
 class HiveService {
   static const String expensesBoxName = 'expenses';
+  static const String settingsBoxName = 'settings';
 
   static Future<void> initHive() async {
     // Register Adapters
@@ -13,6 +14,7 @@ class HiveService {
 
     // Open Boxes
     final box = await Hive.openBox<Expense>(expensesBoxName);
+    await Hive.openBox(settingsBoxName);
 
     // Inject Dummy Data if empty
     if (box.isEmpty) {
