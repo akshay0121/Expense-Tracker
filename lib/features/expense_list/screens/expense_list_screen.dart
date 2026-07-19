@@ -47,39 +47,89 @@ class _ExpenseListScreenState extends ConsumerState<ExpenseListScreen> with Sing
 
   void _showEditLimitDialog(BuildContext context, double currentLimit) {
     final controller = TextEditingController(text: currentLimit.toStringAsFixed(0));
-    showDialog(
+    showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      useRootNavigator: true,
       builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppTheme.cardColor,
-          title: Text('Edit Monthly Limit', style: TextStyle(color: AppTheme.textPrimary)),
-          content: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            style: TextStyle(color: AppTheme.textPrimary),
-            decoration: InputDecoration(
-              prefixText: '₹ ',
-              prefixStyle: TextStyle(color: AppTheme.textPrimary),
-              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
-              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Container(
+            padding: EdgeInsets.all(24.w),
+            decoration: BoxDecoration(
+              color: AppTheme.cardColor,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(32.r),
+                topRight: Radius.circular(32.r),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40.w,
+                    height: 4.h,
+                    margin: EdgeInsets.only(bottom: 24.h),
+                    decoration: BoxDecoration(
+                      color: AppTheme.textSecondary.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                ),
+                Text(
+                  'Edit Monthly Limit',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 18.sp),
+                  decoration: InputDecoration(
+                    prefixText: '₹ ',
+                    prefixStyle: TextStyle(color: AppTheme.textPrimary, fontSize: 18.sp),
+                    enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
+                    focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.primaryNeon)),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryNeon,
+                      foregroundColor: AppTheme.darkBackground,
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                    ),
+                    onPressed: () {
+                      final newLimit = double.tryParse(controller.text);
+                      if (newLimit != null && newLimit > 0) {
+                        ref.read(monthlyLimitProvider.notifier).updateLimit(newLimit);
+                      }
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'Save Limit',
+                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+              ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
-            ),
-            TextButton(
-              onPressed: () {
-                final newLimit = double.tryParse(controller.text);
-                if (newLimit != null && newLimit > 0) {
-                  ref.read(monthlyLimitProvider.notifier).updateLimit(newLimit);
-                }
-                Navigator.pop(context);
-              },
-              child: Text('Save', style: TextStyle(color: AppTheme.primaryNeon)),
-            ),
-          ],
         );
       },
     );
